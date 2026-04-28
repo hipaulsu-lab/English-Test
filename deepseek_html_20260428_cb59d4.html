@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小升初英语能力检测 | 智能诊断报告系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: #334155;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        /* 试卷样式 */
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .test-header {
+            background: linear-gradient(135deg, #e68a2e 0%, #c75e1a 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        .test-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .test-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .student-info-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: #fff7ed;
+            padding: 15px 40px;
+            border-bottom: 1px solid #fed7aa;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-input-group label {
+            font-weight: 600;
+            color: #b45a1c;
+        }
+        
+        .info-input-group input {
+            padding: 8px 12px;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .score-bar {
+            background: #fff7ed;
+            padding: 10px 40px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+            border-bottom: 1px solid #fed7aa;
+            font-size: 14px;
+            font-weight: 500;
+            color: #c75e1a;
+        }
+        
+        .section {
+            padding: 25px 40px;
+            border-bottom: 1px solid #ffe0c0;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #c75e1a;
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffe0c0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+        }
+        
+        .question-item {
+            background: white;
+            margin: 16px 0;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid #ffe0c0;
+        }
+        
+        .q-text {
+            font-weight: 500;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 10px 0 5px;
+        }
+        
+        .option {
+            background: #fefaf5;
+            border-radius: 28px;
+            padding: 8px 12px;
+            border: 1px solid #ffe0c0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .option input {
+            margin: 0;
+            transform: scale(1.05);
+            accent-color: #e68a2e;
+            cursor: pointer;
+        }
+        
+        .vocab-input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 28px;
+            border: 1px solid #ffe0c0;
+            font-size: 15px;
+            background: #fffefa;
+        }
+        
+        .cloze-question {
+            margin: 15px 0;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #ffe0c0;
+            padding: 12px 20px;
+        }
+        
+        .cloze-stem {
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .reading-box {
+            background: #fff7e8;
+            padding: 20px;
+            border-radius: 16px;
+            margin: 20px 0;
+            border: 1px solid #ffe0b5;
+            line-height: 1.7;
+        }
+        
+        .submit-btn {
+            background: #e68a2e;
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 14px 32px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin: 30px;
+            transition: 0.2s;
+            display: block;
+            width: calc(100% - 80px);
+        }
+        
+        .submit-btn:hover {
+            background: #c75e1a;
+            transform: scale(1.02);
+        }
+        
+        /* 报告样式 */
+        .report-container {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: none;
+        }
+        
+        .report-header {
+            background: linear-gradient(135deg, #e68a2e 0%, #c75e1a 100%);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        
+        .report-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .student-info-display {
+            display: flex;
+            justify-content: space-between;
+            background-color: #fff7ed;
+            padding: 20px 40px;
+            border-bottom: 1px solid #fed7aa;
+            flex-wrap: wrap;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-label {
+            font-size: 0.85rem;
+            color: #b45a1c;
+        }
+        
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a2e1f;
+        }
+        
+        .overall-summary {
+            background-color: #fff7ed;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #e68a2e;
+        }
+        
+        .summary-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .summary-item {
+            padding: 12px;
+            background-color: white;
+            border-radius: 8px;
+        }
+        
+        .summary-item h4 {
+            color: #92400e;
+            font-size: 0.9rem;
+        }
+        
+        .summary-item p {
+            color: #4a2e1f;
+            font-weight: 500;
+            margin-top: 5px;
+        }
+        
+        .radar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .radar-chart {
+            width: 100%;
+            max-width: 500px;
+            height: 400px;
+            margin: 0 auto;
+        }
+        
+        .radar-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-right: 6px;
+        }
+        
+        .legend-strong { background-color: #10b981; }
+        .legend-develop { background-color: #f59e0b; }
+        .legend-weak { background-color: #ef4444; }
+        
+        .radar-interpretation {
+            background-color: #fff7ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .recommendation-card {
+            background-color: #fffaf5;
+            border-radius: 10px;
+            padding: 20px;
+            border-top: 4px solid #e68a2e;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            color: #c75e1a;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .wrong-list {
+            margin-top: 20px;
+        }
+        
+        .wrong-item {
+            background: #fff8f0;
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 3px solid #ef4444;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background-color: #fff3e8;
+            color: #b97f4b;
+            font-size: 0.85rem;
+        }
+        
+        .back-btn {
+            background: #c75e1a;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 20px auto 0;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .section, .test-header, .student-info-bar, .score-bar {
+                padding: 15px 20px;
+            }
+            .options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 试卷部分 -->
+    <div id="testSection" class="test-container">
+        <div class="test-header">
+            <h1>🍊 小升初英语能力检测</h1>
+            <p>⏱️ 建议30分钟 | 满分100分 | 提交后将生成详细能力评估报告</p>
+        </div>
+        
+        <div class="student-info-bar">
+            <div class="info-input-group">
+                <label>学生姓名：</label>
+                <input type="text" id="studentName" placeholder="请输入姓名" value="李明">
+            </div>
+            <div class="info-input-group">
+                <label>学校：</label>
+                <input type="text" id="studentSchool" placeholder="请输入学校">
+            </div>
+        </div>
+        
+        <div class="score-bar">
+            <span>✅ 语法选择 (15题 × 3分 = 45分)</span>
+            <span>📝 词汇运用 (10题 × 2分 = 20分)</span>
+            <span>📖 完形填空 (10空 × 2分 = 20分)</span>
+            <span>📚 阅读理解 (5题 × 3分 = 15分)</span>
+        </div>
+        
+        <div id="testQuestions"></div>
+        
+        <button class="submit-btn" id="submitBtn">✅ 提交答案 & 生成能力评估报告</button>
+    </div>
+    
+    <!-- 报告部分 -->
+    <div id="reportSection" class="report-container"></div>
+    
+    <script>
+        // ========== 题库数据 ==========
+        const grammarQuestions = [
+            { text: "My sister ______ to the cinema last Sunday.", options: ["go", "goes", "went", "is going"], answer: "went", skill: "一般过去时" },
+            { text: "Look! The students ______ an English class.", options: ["have", "has", "had", "are having"], answer: "are having", skill: "现在进行时" },
+            { text: "If it ______ tomorrow, we won't go to the park.", options: ["will rain", "rains", "rained", "is raining"], answer: "rains", skill: "条件状语从句" },
+            { text: "—Where is Tom? —He ______ to the library. He will be back.", options: ["has been", "has gone", "went", "goes"], answer: "has gone", skill: "现在完成时" },
+            { text: "— ______ you play the piano? —Yes, but not very well.", options: ["Can", "May", "Must", "Need"], answer: "Can", skill: "情态动词" },
+            { text: "—Must I finish now? —No, you ______.", options: ["mustn't", "can't", "needn't", "don't"], answer: "needn't", skill: "must回答" },
+            { text: "— ______ bag is this? —It's Tom's.", options: ["Who", "Whose", "What", "Which"], answer: "Whose", skill: "疑问代词" },
+            { text: "This is ______ useful book.", options: ["a", "an", "the", "/"], answer: "a", skill: "冠词" },
+            { text: "I have two sisters. One is a doctor, ______ is a teacher.", options: ["another", "other", "the other", "others"], answer: "the other", skill: "不定代词" },
+            { text: "Shanghai is one of ______ cities in China.", options: ["big", "bigger", "biggest", "the biggest"], answer: "the biggest", skill: "最高级" },
+            { text: "She ______ speaks in front of strangers.", options: ["always", "usually", "sometimes", "hardly ever"], answer: "hardly ever", skill: "频度副词" },
+            { text: "Let's ______ quiet.", options: ["be", "to be", "being", "is"], answer: "be", skill: "祈使句" },
+            { text: "He ______ his key in the office yesterday.", options: ["forgets", "forgot", "leaves", "left"], answer: "left", skill: "动词辨析" },
+            { text: "There ______ some milk and two eggs.", options: ["is", "are", "have", "has"], answer: "is", skill: "there be" },
+            { text: "— ______ does your mother go to work? —By bus.", options: ["What", "When", "How", "Where"], answer: "How", skill: "疑问副词" }
+        ];
+        
+        const vocabWords = ["actor", "teeth", "wide", "compare", "friend", "umbrella", "hungry", "instruments", "exercise", "careless"];
+        const vocabHints = ["演员", "牙齿", "宽的", "比较", "朋友", "雨伞", "饥饿的", "乐器", "锻炼", "粗心的"];
+        
+        const clozeAnswers = ["washes", "has", "by", "because", "interesting", "well", "went", "learned", "scientist", "with"];
+        const clozeStems = [
+            "1. Every morning, he gets up at 7:00 and ______ his face.",
+            "2. He usually ______ milk and bread.",
+            "3. After breakfast, he goes to school ______ bus.",
+            "4. He likes taking the bus ______ he can talk with friends.",
+            "5. He thinks science is very ______.",
+            "6. He can play basketball very ______.",
+            "7. Last Sunday, Tom ______ to the science museum.",
+            "8. He had a great time and ______ a lot.",
+            "9. He hopes to be a ______ when he grows up.",
+            "10. help my mom ______ housework."
+        ];
+        const clozeOptions = [
+            ["wash", "washes", "washing", "to wash"],
+            ["have", "has", "is having", "had"],
+            ["in", "on", "by", "with"],
+            ["but", "so", "because", "or"],
+            ["boring", "difficult", "interested", "interesting"],
+            ["good", "well", "nice", "fine"],
+            ["go", "goes", "went", "going"],
+            ["learn", "learns", "learned", "learning"],
+            ["scientist", "teacher", "driver", "doctor"],
+            ["with", "for", "to", "of"]
+        ];
+        
+        const readingQuestions = [
+            { text: "How does Amy go to school?", options: ["By bus.", "By bike.", "On foot.", "By car."], answer: "On foot.", skill: "细节定位" },
+            { text: "How many lessons does Amy have a day?", options: ["Four.", "Five.", "Six.", "Seven."], answer: "Six.", skill: "数字整合" },
+            { text: "What does Amy often do after school?", options: ["Plays piano.", "Goes to library.", "Watches TV.", "Cooks dinner."], answer: "Goes to library.", skill: "事件匹配" },
+            { text: "What time does Amy go to bed?", options: ["8:30 p.m.", "9:00 p.m.", "9:30 p.m.", "10:00 p.m."], answer: "9:30 p.m.", skill: "时间信息" },
+            { text: "Which is TRUE?", options: ["Amy likes math best.", "School is far.", "Reads fairy tales in library.", "Practices piano 1 hour."], answer: "Reads fairy tales in library.", skill: "推理判断" }
+        ];
+        
+        const readingPassage = `Dear Mike,<br><br>
+I'm so happy to be your pen pal. Let me tell you something about my daily life.<br><br>
+I usually wake up at 7:00 a.m. I brush my teeth and have a quick breakfast. Then I walk to school because my school is near my home. School starts at 8:15. We have four lessons in the morning and two in the afternoon. My favorite subject is English. I think it's fun to learn a new language.<br><br>
+After school, I often go to the library with my friend, Lucy. We do our homework there. Sometimes we read storybooks. I like reading fairy tales. At about 5:30 p.m., I go back home. My mother cooks dinner for us. After dinner, I practice the piano for half an hour. Then I watch TV for a short time. I go to bed at 9:30 p.m.<br><br>
+Yours,<br>Amy`;
+        
+        // ========== 渲染试卷 ==========
+        function renderTest() {
+            let html = '';
+            
+            // 语法部分
+            html += `<div class="section"><div class="section-title"><i class="fas fa-language"></i> 一、语法选择题 (每题3分，共45分)</div>`;
+            grammarQuestions.forEach((q, idx) => {
+                html += `<div class="question-item">
+                    <div class="q-text">${idx+1}. ${q.text}</div>
+                    <div class="options">`;
+                q.options.forEach(opt => {
+                    html += `<label class="option"><input type="radio" name="gram_${idx}" value="${opt}"><span>${opt}</span></label>`;
+                });
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            
+            // 词汇部分
+            html += `<div class="section"><div class="section-title"><i class="fas fa-book"></i> 二、词汇运用题 (每题2分，共20分)</div>`;
+            vocabWords.forEach((word, idx) => {
+                html += `<div class="question-item">
+                    <div class="q-text">${idx+1}. ${idx < 5 ? '______ (' + vocabHints[idx] + ')' : '______ (' + vocabHints[idx] + ')'}</div>
+                    <input type="text" class="vocab-input" id="vocab_${idx}" placeholder="请输入单词" autocomplete="off">
+                </div>`;
+            });
+            html += `</div>`;
+            
+            // 完形填空部分
+            html += `<div class="section"><div class="section-title"><i class="fas fa-paragraph"></i> 三、完形填空 (每空2分，共20分)</div>`;
+            html += `<div class="reading-box">${readingPassage}</div>`;
+            clozeStems.forEach((stem, idx) => {
+                html += `<div class="cloze-question">
+                    <div class="cloze-stem">${stem}</div>
+                    <div class="options">`;
+                clozeOptions[idx].forEach(opt => {
+                    html += `<label class="option"><input type="radio" name="cloze_${idx}" value="${opt}"><span>${opt}</span></label>`;
+                });
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            
+            // 阅读理解部分
+            html += `<div class="section"><div class="section-title"><i class="fas fa-file-alt"></i> 四、阅读理解 (每题3分，共15分)</div>`;
+            html += `<div class="reading-box">${readingPassage}</div>`;
+            readingQuestions.forEach((q, idx) => {
+                html += `<div class="question-item">
+                    <div class="q-text">${idx+1}. ${q.text}</div>
+                    <div class="options">`;
+                q.options.forEach(opt => {
+                    html += `<label class="option"><input type="radio" name="read_${idx}" value="${opt}"><span>${opt}</span></label>`;
+                });
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            
+            document.getElementById('testQuestions').innerHTML = html;
+        }
+        
+        // ========== 评分 ==========
+        function calculateScore() {
+            let grammarScore = 0, vocabScore = 0, clozeScore = 0, readingScore = 0;
+            let grammarWrong = [], vocabWrong = [], clozeWrong = [], readingWrong = [];
+            
+            // 语法评分
+            for (let i = 0; i < grammarQuestions.length; i++) {
+                const selected = document.querySelector(`input[name="gram_${i}"]:checked`);
+                const userAnswer = selected ? selected.value : null;
+                if (userAnswer === grammarQuestions[i].answer) {
+                    grammarScore += 3;
+                } else {
+                    grammarWrong.push({ num: i+1, correct: grammarQuestions[i].answer, skill: grammarQuestions[i].skill });
+                }
+            }
+            
+            // 词汇评分
+            for (let i = 0; i < vocabWords.length; i++) {
+                const input = document.getElementById(`vocab_${i}`);
+                const userAnswer = input ? input.value.trim().toLowerCase() : '';
+                if (userAnswer === vocabWords[i]) {
+                    vocabScore += 2;
+                } else {
+                    vocabWrong.push({ num: i+1, correct: vocabWords[i] });
+                }
+            }
+            
+            // 完形评分
+            for (let i = 0; i < clozeAnswers.length; i++) {
+                const selected = document.querySelector(`input[name="cloze_${i}"]:checked`);
+                const userAnswer = selected ? selected.value : null;
+                if (userAnswer === clozeAnswers[i]) {
+                    clozeScore += 2;
+                } else {
+                    clozeWrong.push({ num: i+1, correct: clozeAnswers[i] });
+                }
+            }
+            
+            // 阅读评分
+            for (let i = 0; i < readingQuestions.length; i++) {
+                const selected = document.querySelector(`input[name="read_${i}"]:checked`);
+                const userAnswer = selected ? selected.value : null;
+                if (userAnswer === readingQuestions[i].answer) {
+                    readingScore += 3;
+                } else {
+                    readingWrong.push({ num: i+1, correct: readingQuestions[i].answer, skill: readingQuestions[i].skill });
+                }
+            }
+            
+            const totalScore = grammarScore + vocabScore + clozeScore + readingScore;
+            return { totalScore, grammarScore, vocabScore, clozeScore, readingScore, grammarWrong, vocabWrong, clozeWrong, readingWrong };
+        }
+        
+        // ========== 生成雷达图 ==========
+        function drawRadar(scores) {
+            const dimensions = [
+                { name: "语法时态", star: (scores.grammarScore / 45) * 5 },
+                { name: "词汇拼写", star: (scores.vocabScore / 20) * 5 },
+                { name: "语篇逻辑", star: (scores.clozeScore / 20) * 5 },
+                { name: "阅读理解", star: (scores.readingScore / 15) * 5 },
+                { name: "综合运用", star: ((scores.grammarScore + scores.clozeScore) / 65) * 5 }
+            ];
+            
+            const container = document.getElementById('radarChart');
+            if (!container) return;
+            
+            const width = 500, height = 400;
+            const centerX = width / 2, centerY = height / 2;
+            const radius = 140;
+            const numDims = dimensions.length;
+            const angleStep = (2 * Math.PI) / numDims;
+            
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute("width", "100%");
+            svg.setAttribute("height", "100%");
+            svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+            svg.style.maxWidth = "500px";
+            svg.style.margin = "0 auto";
+            
+            // 网格
+            for (let level = 1; level <= 5; level++) {
+                const points = [];
+                for (let i = 0; i < numDims; i++) {
+                    const angle = i * angleStep - Math.PI / 2;
+                    const r = (radius * level) / 5;
+                    points.push(`${centerX + r * Math.cos(angle)},${centerY + r * Math.sin(angle)}`);
+                }
+                const polygon = document.createElementNS(svgNS, "polygon");
+                polygon.setAttribute("points", points.join(" "));
+                polygon.setAttribute("fill", level % 2 === 0 ? "#fefaf5" : "#fff7ed");
+                polygon.setAttribute("stroke", "#fed7aa");
+                polygon.setAttribute("stroke-width", "1");
+                svg.appendChild(polygon);
+            }
+            
+            // 轴线和标签
+            for (let i = 0; i < numDims; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                const line = document.createElementNS(svgNS, "line");
+                line.setAttribute("x1", centerX);
+                line.setAttribute("y1", centerY);
+                line.setAttribute("x2", x);
+                line.setAttribute("y2", y);
+                line.setAttribute("stroke", "#fed7aa");
+                svg.appendChild(line);
+                
+                const labelX = centerX + (radius + 45) * Math.cos(angle);
+                const labelY = centerY + (radius + 45) * Math.sin(angle);
+                const text = document.createElementNS(svgNS, "text");
+                text.setAttribute("x", labelX);
+                text.setAttribute("y", labelY);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("font-size", "11");
+                text.setAttribute("font-weight", "600");
+                text.setAttribute("fill", "#92400e");
+                text.textContent = dimensions[i].name;
+                svg.appendChild(text);
+            }
+            
+            // 数据多边形
+            const points = [];
+            for (let i = 0; i < numDims; i++) {
+                const angle = i * angleStep - Math.PI / 2;
+                const r = (radius * Math.min(5, dimensions[i].star)) / 5;
+                points.push(`${centerX + r * Math.cos(angle)},${centerY + r * Math.sin(angle)}`);
+            }
+            const polygon = document.createElementNS(svgNS, "polygon");
+            polygon.setAttribute("points", points.join(" "));
+            polygon.setAttribute("fill", "rgba(230, 138, 46, 0.3)");
+            polygon.setAttribute("stroke", "#e68a2e");
+            polygon.setAttribute("stroke-width", "2.5");
+            svg.appendChild(polygon);
+            
+            container.innerHTML = '';
+            container.appendChild(svg);
+        }
+        
+        // ========== 生成报告 ==========
+        function generateReport(scores, studentName, studentSchool) {
+            const totalRate = (scores.totalScore / 100 * 100).toFixed(0);
+            const grammarRate = (scores.grammarScore / 45 * 100).toFixed(0);
+            const vocabRate = (scores.vocabScore / 20 * 100).toFixed(0);
+            const clozeRate = (scores.clozeScore / 20 * 100).toFixed(0);
+            const readingRate = (scores.readingScore / 15 * 100).toFixed(0);
+            
+            let strongModules = [], weakModules = [];
+            if (grammarRate >= 70) strongModules.push("语法时态");
+            else if (grammarRate < 50) weakModules.push("语法时态");
+            if (vocabRate >= 70) strongModules.push("词汇拼写");
+            else if (vocabRate < 50) weakModules.push("词汇拼写");
+            if (clozeRate >= 70) strongModules.push("语篇逻辑");
+            else if (clozeRate < 50) weakModules.push("语篇逻辑");
+            if (readingRate >= 70) strongModules.push("阅读理解");
+            else if (readingRate < 50) weakModules.push("阅读理解");
+            
+            const now = new Date();
+            
+            let wrongHtml = '';
+            if (scores.grammarWrong.length > 0) {
+                wrongHtml += `<div><strong>📖 语法错题：</strong><br>`;
+                scores.grammarWrong.forEach(w => { wrongHtml += `第${w.num}题 正确答案：${w.correct}（${w.skill}）<br>`; });
+                wrongHtml += `</div>`;
+            }
+            if (scores.vocabWrong.length > 0) {
+                wrongHtml += `<div style="margin-top:10px"><strong>📝 词汇错题：</strong><br>`;
+                scores.vocabWrong.forEach(w => { wrongHtml += `第${w.num}题 正确答案：${w.correct}<br>`; });
+                wrongHtml += `</div>`;
+            }
+            if (scores.clozeWrong.length > 0) {
+                wrongHtml += `<div style="margin-top:10px"><strong>🔗 完形错题：</strong><br>`;
+                scores.clozeWrong.forEach(w => { wrongHtml += `第${w.num}空 正确答案：${w.correct}<br>`; });
+                wrongHtml += `</div>`;
+            }
+            if (scores.readingWrong.length > 0) {
+                wrongHtml += `<div style="margin-top:10px"><strong>📚 阅读错题：</strong><br>`;
+                scores.readingWrong.forEach(w => { wrongHtml += `第${w.num}题 正确答案：${w.correct}<br>`; });
+                wrongHtml += `</div>`;
+            }
+            
+            const reportHtml = `
+                <div class="report-header">
+                    <h1>📊 小升初英语能力评估报告</h1>
+                    <p>基于本次能力检测的全面分析</p>
+                </div>
+                <div class="student-info-display">
+                    <div class="info-item"><span class="info-label">学生姓名</span><span class="info-value">${studentName}</span></div>
+                    <div class="info-item"><span class="info-label">学校</span><span class="info-value">${studentSchool || '——'}</span></div>
+                    <div class="info-item"><span class="info-label">评估日期</span><span class="info-value">${now.toLocaleDateString()}</span></div>
+                    <div class="info-item"><span class="info-label">总分/满分</span><span class="info-value">${scores.totalScore} / 100</span></div>
+                </div>
+                
+                <div style="padding: 25px 40px;">
+                    <div class="overall-summary">
+                        <h3 style="color:#c75e1a"><i class="fas fa-chart-pie"></i> 评估结果概览</h3>
+                        <div class="summary-content">
+                            <div class="summary-item"><h4>总体表现</h4><p>${strongModules.length > 0 ? strongModules.join('、') + '表现较好' : '各模块发展均衡'}</p></div>
+                            <div class="summary-item"><h4>得分情况</h4><p>得分${scores.totalScore}分，正确率${totalRate}%</p></div>
+                            <div class="summary-item"><h4>核心优势</h4><p>${strongModules.length > 0 ? strongModules.join('、') : '均衡发展'}</p></div>
+                            <div class="summary-item"><h4>主要短板</h4><p>${weakModules.length > 0 ? weakModules.join('、') : '无明显短板'}</p></div>
+                        </div>
+                    </div>
+                    
+                    <div class="radar-container">
+                        <div id="radarChart" class="radar-chart"></div>
+                        <div class="radar-legend">
+                            <div><span class="legend-color legend-strong"></span> 优势区(≥70%)</div>
+                            <div><span class="legend-color legend-develop"></span> 发展区(50%-70%)</div>
+                            <div><span class="legend-color legend-weak"></span> 提升区(<50%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="radar-interpretation">
+                        <h3 style="color:#c75e1a">能力图谱解读</h3>
+                        <p>语法时态得分率${grammarRate}%，词汇拼写得分率${vocabRate}%，语篇逻辑得分率${clozeRate}%，阅读理解得分率${readingRate}%。</p>
+                        <p style="margin-top:10px">${scores.totalScore >= 80 ? '该生英语综合能力优秀，已具备良好的初中英语学习基础。' : scores.totalScore >= 60 ? '该生英语综合能力良好，通过针对性训练可进一步提升。' : '该生基础知识需要系统巩固，建议从核心语法和词汇开始复习。'}</p>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <div class="recommendation-card">
+                            <div class="card-title"><i class="fas fa-language"></i> 语法提升建议</div>
+                            <p>${grammarRate >= 70 ? '时态掌握较好，建议挑战更复杂的复合句和现在完成时深入应用。' : '建议系统复习一般过去时、现在进行时，重点突破主将从现和现在完成时。'}</p>
+                            <p style="margin-top:8px"><strong>每日练习：</strong>5-8道时态填空或选择题</p>
+                        </div>
+                        <div class="recommendation-card">
+                            <div class="card-title"><i class="fas fa-book"></i> 词汇提升建议</div>
+                            <p>${vocabRate >= 70 ? '词汇量充足，建议开始积累初中重点词汇。' : '建议每日晨读小学核心600词，重点记忆不规则名词复数。'}</p>
+                            <p style="margin-top:8px"><strong>每日任务：</strong>15-20个单词记忆 + 5个语境填空</p>
+                        </div>
+                        <div class="recommendation-card">
+                            <div class="card-title"><i class="fas fa-paragraph"></i> 语篇提升建议</div>
+                            <p>${clozeRate >= 70 ? '语篇逻辑能力强，建议挑战更高难度完形填空。' : '建议掌握完形填空“三步法”，加强连词和固定搭配积累。'}</p>
+                            <p style="margin-top:8px"><strong>每周计划：</strong>完成3篇完形填空专项训练</p>
+                        </div>
+                    </div>
+                    
+                    ${wrongHtml ? `<div class="wrong-list" style="margin-top:20px; padding:15px; background:#fff7ed; border-radius:10px;"><h4 style="color:#c75e1a">📋 错题回顾</h4>${wrongHtml}</div>` : '<div style="margin-top:20px; padding:15px; background:#e8f5e9; border-radius:10px; text-align:center">🎉 太棒了！全对！继续保持良好的学习习惯！</div>'}
+                    
+                    <div style="margin-top:25px; padding:15px; background:linear-gradient(135deg,#feeed6,#fff7ed); border-radius:10px">
+                        <h3 style="color:#c75e1a"><i class="fas fa-rocket"></i> 暑期学习建议</h3>
+                        <p>${scores.totalScore >= 80 ? '建议利用暑假时间预习初一教材前两单元，提前熟悉新题型和词汇。' : scores.totalScore >= 60 ? '建议系统复习薄弱模块，保持每日英语阅读习惯。' : '建议从基础开始，配合每日学习计划，稳步提升。'}</p>
+                        <p style="margin-top:10px">小升初暑假是英语转型关键期，建议坚持每日少量多练（15-20分钟），建立错题本，开学后会更轻松！</p>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p>© 2025 知小楼教育评估中心 | 本报告基于本次能力检测生成</p>
+                    <p>报告生成时间：${now.toLocaleString()}</p>
+                    <button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> 返回试卷</button>
+                </div>
+            `;
+            
+            document.getElementById('reportSection').innerHTML = reportHtml;
+            drawRadar(scores);
+            
+            document.getElementById('backBtn').addEventListener('click', () => {
+                document.getElementById('testSection').style.display = 'block';
+                document.getElementById('reportSection').style.display = 'none';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+        
+        // ========== 提交处理 ==========
+        function onSubmit() {
+            let unanswered = 0;
+            for (let i = 0; i < grammarQuestions.length; i++) {
+                if (!document.querySelector(`input[name="gram_${i}"]:checked`)) unanswered++;
+            }
+            for (let i = 0; i < clozeAnswers.length; i++) {
+                if (!document.querySelector(`input[name="cloze_${i}"]:checked`)) unanswered++;
+            }
+            for (let i = 0; i < readingQuestions.length; i++) {
+                if (!document.querySelector(`input[name="read_${i}"]:checked`)) unanswered++;
+            }
+            
+            if (unanswered > 0 && !confirm(`还有 ${unanswered} 道选择题未作答，未选题目将按答错处理。是否继续提交？`)) {
+                return;
+            }
+            
+            const scores = calculateScore();
+            const studentName = document.getElementById('studentName').value.trim() || '学员';
+            const studentSchool = document.getElementById('studentSchool').value;
+            
+            document.getElementById('testSection').style.display = 'none';
+            generateReport(scores, studentName, studentSchool);
+            document.getElementById('reportSection').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // 初始化
+        renderTest();
+        document.getElementById('submitBtn').addEventListener('click', onSubmit);
+    </script>
+</body>
+</html>
